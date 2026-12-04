@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuizDash Video Maker</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#090d18;color:#f8fafc;font:15px system-ui,Arial,sans-serif}.wrap{max-width:1050px;margin:auto;padding:24px}.brand{font-size:27px;font-weight:900;letter-spacing:.5px}.brand span{color:#f5c542}.sub{color:#aab4c8;margin:4px 0 22px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px}.panel{background:#121a2b;border:1px solid #26334d;border-radius:18px;padding:18px}.field{display:block;margin:0 0 13px;color:#cbd5e1;font-weight:650}.field input,.field textarea,.field select{display:block;width:100%;margin-top:6px;border:1px solid #34435f;background:#0b1220;color:white;border-radius:10px;padding:11px;font:inherit}.field textarea{min-height:76px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:800;cursor:pointer;background:#f5c542;color:#151515}.btn.secondary{background:#273650;color:white}.btn:disabled{opacity:.5;cursor:wait}.preview{display:flex;justify-content:center;align-items:center}.stage{width:min(100%,270px);aspect-ratio:9/16;background:#080d19;border:3px solid #34435f;border-radius:20px;overflow:hidden;box-shadow:0 12px 40px #0008}.stage canvas{width:100%;height:100%;display:block}.hint{font-size:12px;color:#9aa8bf;line-height:1.5;margin-top:12px}.status{min-height:22px;color:#f5c542;margin-top:10px;font-size:13px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}@media(max-width:760px){.layout{grid-template-columns:1fr}.preview{grid-row:1}.stage{width:min(62vw,250px)}.wrap{padding:16px}}
+</style></head>
+<body><main class="wrap">
+<div class="brand">QUIZ<span>DASH</span> ⚡</div><div class="sub">Create vertical quiz videos for Reels, Shorts and TikTok.</div>
+<div class="layout"><section class="panel">
+<label class="field">Quiz question<input id="question" maxlength="110" value="Which U.S. state is known as the Sunshine State?"></label>
+<label class="field">Answer A<input id="a" maxlength="48" value="California"></label>
+<label class="field">Answer B<input id="b" maxlength="48" value="Florida"></label>
+<label class="field">Answer C<input id="c" maxlength="48" value="Texas"></label>
+<div class="two"><label class="field">Correct answer<select id="correct"><option value="0">A</option><option value="1" selected>B</option><option value="2">C</option></select></label><label class="field">Countdown<select id="duration"><option value="5" selected>5 seconds</option><option value="7">7 seconds</option><option value="10">10 seconds</option></select></label></div>
+<label class="field">Brand / page name<input id="brand" maxlength="24" value="QUIZDASH"></label>
+<div class="actions"><button class="btn" id="previewBtn">Update preview</button><button class="btn secondary" id="renderBtn">Create video</button></div>
+<div class="status" id="status" role="status"></div>
+<div class="hint">Video format: vertical 9:16, 1080 × 1920. This first version exports WebM video; browser support determines the available format. No music or voice is added.</div>
+</section>
+<div class="preview"><div class="stage"><canvas id="canvas" width="1080" height="1920"></canvas></div></div></div>
+</main>
+<script>
+const $=id=>document.getElementById(id), canvas=$('canvas'),ctx=canvas.getContext('2d');
+function data(){return {q:$('question').value.trim()||'Your quiz question?',opts:[$('a').value.trim(),$('b').value.trim(),$('c').value.trim()],correct:+$('correct').value,duration:+$('duration').value,brand:$('brand').value.trim()||'QUIZDASH'}}
+function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=4;ctx.stroke()}}
+function wrap(text,maxWidth,font){ctx.font=font;const words=text.split(' '),lines=[];let line='';for(const word of words){const t=line?line+' '+word:word;if(ctx.measureText(t).width>maxWidth&&line){lines.push(line);line=word}else line=t}if(line)lines.push(line);return lines}
+function draw(seconds=null,reveal=false){
+ const d=data(),W=1080,H=1920;ctx.clearRect(0,0,W,H);
+ const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#101a33');g.addColorStop(.55,'#11152a');g.addColorStop(1,'#25143d');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#f5c542';ctx.fillRect(0,0,W,18);
+ ctx.textAlign='center';ctx.fillStyle='#f5c542';ctx.font='900 58px Arial';ctx.fillText(d.brand.toUpperCase(),W/2,145);
+ ctx.fillStyle='#ffffff';ctx.font='800 36px Arial';ctx.fillText('CAN YOU GET IT RIGHT?',W/2,235);
+ roundRect(75,330,930,430,34,'#1b2946','#425477');
+ const qlines=wrap(d.q,820,'800 66px Arial');ctx.fillStyle='#fff';ctx.font='800 66px Arial';let y=490-(qlines.length-1)*42;qlines.slice(0,4).forEach(line=>{ctx.fillText(line,W/2,y);y+=86});
+ d.opts.forEach((opt,i)=>{const yy=860+i*220;let fill='#202e4d',stroke='#526487';if(reveal&&i===d.correct){fill='#145b48';stroke='#39d6a0'}roundRect(95,yy,890,155,26,fill,stroke);ctx.textAlign='left';ctx.fillStyle='#f5c542';ctx.font='900 54px Arial';ctx.fillText(String.fromCharCode(65+i),145,yy+98);ctx.fillStyle='#fff';ctx.font='700 50px Arial';const lines=wrap(opt||'Option '+String.fromCharCode(65+i),720,'700 50px Arial');let ty=yy+91-(lines.length-1)*30;lines.slice(0,2).forEach(line=>{ctx.fillText(line,245,ty);ty+=60})});
+ roundRect(340,1570,400,180,90,'#f5c542');ctx.textAlign='center';ctx.fillStyle='#101522';ctx.font='900 104px Arial';ctx.fillText(reveal?'ANSWER':(seconds===null?'5':String(seconds)),W/2,1695);
+ ctx.fillStyle='#c8d2e6';ctx.font='600 32px Arial';ctx.fillText(reveal?'THE CORRECT ANSWER IS '+String.fromCharCode(65+d.correct):'YOU HAVE 5 SECONDS TO CHOOSE',W/2,1830);
+}
+$('previewBtn').onclick=()=>draw();draw();
+let busy=false;
+$('renderBtn').onclick=async()=>{
+ if(busy)return;const d=data();if(d.opts.some(x=>!x)){ $('status').textContent='Please fill in all three answer options.';return}
+ if(!canvas.captureStream||!window.MediaRecorder){$('status').textContent='Video recording is not supported in this browser. Try Chrome on desktop.';return}
+ busy=true;$('renderBtn').disabled=true;$('status').textContent='Preparing your video…';
+ const stream=canvas.captureStream(30),types=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];const mime=types.find(t=>MediaRecorder.isTypeSupported(t))||'';
+ let recorder;try{recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){$('status').textContent='Could not start video recording in this browser.';busy=false;$('renderBtn').disabled=false;return}
+ const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ recorder.onerror=()=>{$('status').textContent='Recording failed. Please try another browser.';busy=false;$('renderBtn').disabled=false};
+ recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType||'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='quizdash-quiz.webm';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);stream.getTracks().forEach(t=>t.stop());draw();$('status').textContent='Your video is ready. Check your downloads.';busy=false;$('renderBtn').disabled=false};
+ recorder.start();draw(null,false);await new Promise(r=>setTimeout(r,1000));
+ for(let s=d.duration;s>0;s--){draw(s,false);$('status').textContent='Recording countdown: '+s+' seconds';await new Promise(r=>setTimeout(r,1000))}
+ draw(0,true);$('status').textContent='Showing the correct answer…';await new Promise(r=>setTimeout(r,2500));recorder.stop();
+};
+</script></body></html>
